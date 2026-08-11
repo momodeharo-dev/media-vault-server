@@ -3,6 +3,8 @@ const morgan = require("morgan");
 const cors = require("cors");
 const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth.routes");
+const errorHandler = require("./middleware/errorHandler");
+
 
 require("dotenv").config();
 
@@ -10,10 +12,13 @@ const app = express();
 
 const PORT = process.env.PORT || 5005;
 
+// Middleware
 app.use(morgan("dev"));
 app.use(cors());
 app.use(express.json());
+app.use(errorHandler);
 
+// Routes
 app.use("/auth", authRoutes);
 
 app.get("/", (req, res) => {
@@ -22,6 +27,10 @@ app.get("/", (req, res) => {
   });
 });
 
+// Centralized error handling
+app.use(errorHandler);
+
+// Connect to MongoDB and start server
 mongoose
   .connect(process.env.MONGODB_URI)
   .then(() => {
