@@ -1,5 +1,6 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 const User = require("../models/User.model");
 
@@ -39,6 +40,59 @@ router.post("/signup", async (req, res, next) => {
         name: newUser.name,
         email: newUser.email,
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+
+// ADD THE LOGIN ROUTE HERE
+
+router.post("/login", async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Email and password are required",
+      });
+    }
+
+    const foundUser = await User.findOne({ email });
+
+    if (!foundUser) {
+      return res.status(401).json({
+        message: "Invalid email or password",
+      });
+    }
+
+    const passwordCorrect = await bcrypt.compare(
+      password,
+      foundUser.password
+    );
+
+    if (!passwordCorrect) {
+      return res.status(401).json({
+        message: "Invalid email or password",
+      });
+    }
+
+    const authToken = jwt.sign(
+      {
+        _id: foundUser._id,
+        email: foundUser.email,
+        name: foundUser.name,
+      },
+      process.env.TOKEN_SECRET,
+      {
+        expiresIn: "6h",
+      }
+    );
+
+    res.status(200).json({
+      message: "Login successful",
+      authToken,
     });
   } catch (error) {
     next(error);
