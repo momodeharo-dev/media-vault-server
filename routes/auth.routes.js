@@ -1,11 +1,13 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const isAuthenticated = require("../middleware/isAuthenticated");
 
 const User = require("../models/User.model");
 
 const router = express.Router();
 
+// SIGNUP
 router.post("/signup", async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
@@ -46,9 +48,7 @@ router.post("/signup", async (req, res, next) => {
   }
 });
 
-
-// ADD THE LOGIN ROUTE HERE
-
+// LOGIN
 router.post("/login", async (req, res, next) => {
   try {
     const { email, password } = req.body;
@@ -97,6 +97,14 @@ router.post("/login", async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+});
+
+// VERIFY
+router.get("/verify", isAuthenticated, (req, res) => {
+  res.status(200).json({
+    message: "User is authenticated",
+    user: req.user,
+  });
 });
 
 module.exports = router;
