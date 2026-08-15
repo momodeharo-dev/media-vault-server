@@ -21,13 +21,7 @@ router.get("/", isAuthenticated, async (req, res, next) => {
 // ADD A MEDIA ITEM TO THE LOGGED-IN USER'S LIBRARY
 router.post("/", isAuthenticated, async (req, res, next) => {
   try {
-    const {
-      mediaItem,
-      status,
-      rating,
-      favorite,
-      notes,
-    } = req.body;
+    const { mediaItem, status, rating, favorite, notes } = req.body;
 
     if (!mediaItem) {
       return res.status(400).json({
@@ -60,6 +54,59 @@ router.post("/", isAuthenticated, async (req, res, next) => {
     ).populate("mediaItem");
 
     res.status(201).json(populatedEntry);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// UPDATE A LIBRARY ENTRY
+router.put("/:entryId", isAuthenticated, async (req, res, next) => {
+  try {
+    const { entryId } = req.params;
+
+    const updatedEntry = await LibraryEntry.findOneAndUpdate(
+      {
+        _id: entryId,
+        user: req.user._id,
+      },
+      req.body,
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).populate("mediaItem");
+
+    if (!updatedEntry) {
+      return res.status(404).json({
+        message: "Library entry not found",
+      });
+    }
+
+    res.status(200).json(updatedEntry);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// DELETE A LIBRARY ENTRY
+router.delete("/:entryId", isAuthenticated, async (req, res, next) => {
+  try {
+    const { entryId } = req.params;
+
+    const deletedEntry = await LibraryEntry.findOneAndDelete({
+      _id: entryId,
+      user: req.user._id,
+    });
+
+    if (!deletedEntry) {
+      return res.status(404).json({
+        message: "Library entry not found",
+      });
+    }
+
+    res.status(200).json({
+      message: "Library entry removed successfully",
+    });
   } catch (error) {
     next(error);
   }
