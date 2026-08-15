@@ -20,7 +20,7 @@ const mediaItemSchema = new Schema(
 
     mediaType: {
       type: String,
-      enum: ["movie", "show", "book", "game"],
+      enum: ["movie", "show", "book"],
       required: [true, "Media type is required"],
     },
 
@@ -39,7 +39,7 @@ const mediaItemSchema = new Schema(
 
     externalSource: {
       type: String,
-      enum: ["tmdb", "google-books", "rawg", "manual"],
+      enum: ["tmdb", "google-books", "manual"],
       default: "manual",
     },
   },

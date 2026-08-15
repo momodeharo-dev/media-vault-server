@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 
 const authRoutes = require("./routes/auth.routes");
 const mediaRoutes = require("./routes/media.routes");
+const libraryRoutes = require("./routes/library.routes");
 
 const errorHandler = require("./middleware/errorHandler");
 
@@ -22,6 +23,7 @@ app.use(express.json());
 // Routes
 app.use("/auth", authRoutes);
 app.use("/api/media", mediaRoutes);
+app.use("/api/library", libraryRoutes);
 
 app.get("/", (req, res) => {
   res.json({
