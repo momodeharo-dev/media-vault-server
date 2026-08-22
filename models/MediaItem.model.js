@@ -1,11 +1,10 @@
-const { Schema, model } = require("mongoose");
+const mongoose = require("mongoose");
 
-const mediaItemSchema = new Schema(
+const mediaItemSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: [true, "Title is required"],
-      trim: true,
+      required: true,
     },
 
     description: {
@@ -21,7 +20,7 @@ const mediaItemSchema = new Schema(
     mediaType: {
       type: String,
       enum: ["movie", "show", "book"],
-      required: [true, "Media type is required"],
+      required: true,
     },
 
     genres: {
@@ -35,11 +34,12 @@ const mediaItemSchema = new Schema(
 
     externalId: {
       type: String,
+      default: "",
     },
 
     externalSource: {
       type: String,
-      enum: ["tmdb", "google-books", "manual"],
+      enum: ["tmdb", "open-library", "manual"],
       default: "manual",
     },
   },
@@ -48,6 +48,6 @@ const mediaItemSchema = new Schema(
   }
 );
 
-const MediaItem = model("MediaItem", mediaItemSchema);
+const MediaItem = mongoose.model("MediaItem", mediaItemSchema);
 
 module.exports = MediaItem;

@@ -7,6 +7,7 @@ const authRoutes = require("./routes/auth.routes");
 const mediaRoutes = require("./routes/media.routes");
 const libraryRoutes = require("./routes/library.routes");
 const tmdbRoutes = require("./routes/tmdb.routes");
+const booksRoutes = require("./routes/books.routes");
 
 const errorHandler = require("./middleware/errorHandler");
 
@@ -26,6 +27,7 @@ app.use("/auth", authRoutes);
 app.use("/api/media", mediaRoutes);
 app.use("/api/library", libraryRoutes);
 app.use("/api/tmdb", tmdbRoutes);
+app.use("/api/books", booksRoutes);
 
 app.get("/", (req, res) => {
   res.json({
