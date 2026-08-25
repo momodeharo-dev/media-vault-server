@@ -49,14 +49,37 @@ router.post("/", isAuthenticated, async (req, res, next) => {
       externalSource,
     } = req.body;
 
-    if (!title || !mediaType) {
+    if (!title || title.trim() === "") {
       return res.status(400).json({
-        message: "Title and media type are required",
+        message: "Title is required",
+      });
+    }
+
+    if (!mediaType) {
+      return res.status(400).json({
+        message: "Media type is required",
+      });
+    }
+
+    const allowedMediaTypes = ["movie", "show", "book"];
+
+    if (!allowedMediaTypes.includes(mediaType)) {
+      return res.status(400).json({
+        message: "Media type must be movie, show, or book",
+      });
+    }
+
+    if (
+      releaseYear !== undefined &&
+      (typeof releaseYear !== "number" || releaseYear < 0)
+    ) {
+      return res.status(400).json({
+        message: "Release year must be a valid number",
       });
     }
 
     const newMediaItem = await MediaItem.create({
-      title,
+      title: title.trim(),
       description,
       imageUrl,
       mediaType,
@@ -76,6 +99,32 @@ router.post("/", isAuthenticated, async (req, res, next) => {
 router.put("/:mediaId", isAuthenticated, async (req, res, next) => {
   try {
     const { mediaId } = req.params;
+
+    if (req.body.title !== undefined && req.body.title.trim() === "") {
+      return res.status(400).json({
+        message: "Title cannot be empty",
+      });
+    }
+
+    if (req.body.mediaType !== undefined) {
+      const allowedMediaTypes = ["movie", "show", "book"];
+
+      if (!allowedMediaTypes.includes(req.body.mediaType)) {
+        return res.status(400).json({
+          message: "Media type must be movie, show, or book",
+        });
+      }
+    }
+
+    if (
+      req.body.releaseYear !== undefined &&
+      (typeof req.body.releaseYear !== "number" ||
+        req.body.releaseYear < 0)
+    ) {
+      return res.status(400).json({
+        message: "Release year must be a valid number",
+      });
+    }
 
     const updatedMediaItem = await MediaItem.findByIdAndUpdate(
       mediaId,
