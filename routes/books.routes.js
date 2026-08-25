@@ -26,8 +26,10 @@ router.get("/", async (req, res, next) => {
 
     res.status(200).json(response.data.docs || []);
   } catch (error) {
-    console.log("OPEN LIBRARY ERROR:");
-    console.log(error.response?.data || error.message);
+    console.error(
+      "Open Library error:",
+      error.response?.data || error.message
+    );
 
     if (error.response) {
       return res.status(error.response.status).json({

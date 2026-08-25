@@ -20,11 +20,6 @@ const userSchema = new Schema(
       type: String,
       required: [true, "Password is required"],
     },
-
-    favoriteGenres: {
-      type: [String],
-      default: [],
-    },
   },
   {
     timestamps: true,

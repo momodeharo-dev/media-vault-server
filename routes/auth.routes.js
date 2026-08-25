@@ -1,8 +1,8 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const isAuthenticated = require("../middleware/isAuthenticated");
 
+const isAuthenticated = require("../middleware/isAuthenticated");
 const User = require("../models/User.model");
 
 const router = express.Router();
@@ -18,7 +18,31 @@ router.post("/signup", async (req, res, next) => {
       });
     }
 
-    const foundUser = await User.findOne({ email });
+    if (name.trim() === "") {
+      return res.status(400).json({
+        message: "Name cannot be empty",
+      });
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({
+        message: "Please enter a valid email address",
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        message: "Password must be at least 6 characters long",
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const foundUser = await User.findOne({
+      email: normalizedEmail,
+    });
 
     if (foundUser) {
       return res.status(400).json({
@@ -30,8 +54,8 @@ router.post("/signup", async (req, res, next) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const newUser = await User.create({
-      name,
-      email,
+      name: name.trim(),
+      email: normalizedEmail,
       password: hashedPassword,
     });
 
@@ -59,7 +83,11 @@ router.post("/login", async (req, res, next) => {
       });
     }
 
-    const foundUser = await User.findOne({ email });
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const foundUser = await User.findOne({
+      email: normalizedEmail,
+    });
 
     if (!foundUser) {
       return res.status(401).json({
