@@ -26,10 +26,36 @@ router.get("/", async (req, res, next) => {
 
     res.status(200).json(response.data.docs || []);
   } catch (error) {
-    console.error(
-      "Open Library error:",
-      error.response?.data || error.message
+    console.log("OPEN LIBRARY ERROR:");
+    console.log(error.response?.data || error.message);
+
+    if (error.response) {
+      return res.status(error.response.status).json({
+        message: "Open Library request failed",
+        openLibraryError: error.response.data,
+      });
+    }
+
+    next(error);
+  }
+});
+
+// TRENDING BOOKS
+router.get("/trending", async (req, res, next) => {
+  try {
+    const response = await axios.get(
+      "https://openlibrary.org/trending/daily.json",
+      {
+        params: {
+          limit: 20,
+        },
+      }
     );
+
+    res.status(200).json(response.data.works || []);
+  } catch (error) {
+    console.log("OPEN LIBRARY TRENDING ERROR:");
+    console.log(error.response?.data || error.message);
 
     if (error.response) {
       return res.status(error.response.status).json({
